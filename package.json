@@ -4,7 +4,8 @@
   "license": "MIT",
   "scripts": {
     "prepare": "husky",
-    "checkCommitMessage": "node ./scripts/check-commit-message.cjs"
+    "checkCommitMessage": "node ./scripts/check-commit-message.cjs",
+    "release": "nx run dependency-release-action:release"
   },
   "private": true,
   "devDependencies": {

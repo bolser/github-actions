@@ -112,11 +112,19 @@ test fake are excluded: they are wiring, proven by running the built bundle.
 Dependabot's minor and patch updates merge to `main` automatically once CI passes. Nothing reaches consumers
 until someone releases, because they run `v1`.
 
-Before releasing, run the command-line dry run above against a consuming repo. The unit tests fake GitHub, so
-the dry run is what proves `@octokit/request` and `@actions/core` still work against the real API.
+To release, run:
 
-Then run the **Release** workflow. It builds, commits `dist` if it changed and moves the `v1` tag to it.
-Consumers pick up the change on their next run.
+```sh
+npm run release
+```
+
+It first runs a dry run against TLG frontend with your `gh` login (`nx run dependency-release-action:dry-run`).
+The unit tests fake GitHub, so the dry run is what proves `@octokit/request` and `@actions/core` still work
+against the real API. If it passes, it starts the **Release** workflow, which runs every check, builds, commits
+`dist` if it changed and moves the `v1` tag to it (`nx run dependency-release-action:publish`). Consumers pick
+up the change on their next run.
+
+Starting the workflow from the Actions tab skips the dry run, so use `npm run release`.
 
 ## If this repo goes private
 

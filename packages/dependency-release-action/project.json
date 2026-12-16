@@ -35,6 +35,41 @@
           }
         }
       }
+    },
+    "dry-run": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "cache": false,
+      "options": {
+        "command": "GITHUB_TOKEN=$(gh auth token) SLACK_WEBHOOK_URL=https://example.invalid node packages/dependency-release-action/dist/cli.js --repo turn-IT-on/tlg-website-frontend --dry-run"
+      }
+    },
+    "release": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["dry-run"],
+      "cache": false,
+      "options": {
+        "commands": [
+          "gh workflow run release.yml --repo bolser/github-actions",
+          "echo 'Release started: https://github.com/bolser/github-actions/actions/workflows/release.yml'"
+        ],
+        "parallel": false
+      }
+    },
+    "publish": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["lint", "typecheck", "test", "build"],
+      "cache": false,
+      "options": {
+        "commands": [
+          "git add packages/dependency-release-action/dist",
+          "git diff --cached --quiet || git commit -m 'NOJIRA: Builds dist for release'",
+          "git push origin HEAD:main",
+          "git tag -f v1",
+          "git push -f origin v1"
+        ],
+        "parallel": false
+      }
     }
   }
 }
