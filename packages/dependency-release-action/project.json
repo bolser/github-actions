@@ -1,0 +1,40 @@
+{
+  "name": "dependency-release-action",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/dependency-release-action/src",
+  "projectType": "application",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project dependency-release-action --web",
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "main": "packages/dependency-release-action/src/action.ts",
+        "additionalEntryPoints": [
+          "packages/dependency-release-action/src/cli.ts"
+        ],
+        "outputPath": "packages/dependency-release-action/dist",
+        "tsConfig": "packages/dependency-release-action/tsconfig.lib.json",
+        "platform": "node",
+        "format": ["esm"],
+        "bundle": true,
+        "thirdParty": true,
+        "generatePackageJson": false,
+        "deleteOutputPath": true,
+        "declaration": false,
+        "skipTypeCheck": true,
+        "esbuildOptions": {
+          "outExtension": {
+            ".js": ".js"
+          },
+          "target": "node24",
+          "sourcemap": false,
+          "banner": {
+            "js": "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+          }
+        }
+      }
+    }
+  }
+}

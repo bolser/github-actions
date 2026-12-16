@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/dependency-release"
+    },
+    {
+      "path": "./packages/dependency-release-action"
+    }
+  ],
+  "compilerOptions": {}
+}

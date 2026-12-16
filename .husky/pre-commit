@@ -1,0 +1,2 @@
+npx nx format:check
+NX_TUI=false npx nx affected -t lint typecheck

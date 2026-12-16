@@ -1,0 +1,30 @@
+name: Dependency release
+description: Releases Dependabot-only changes from main through staging to production by moving the staging and prod tags.
+inputs:
+  github-token:
+    description: Token that can move tags and dispatch and read workflow runs.
+    default: ${{ github.token }}
+  slack-webhook-url:
+    description: Incoming webhook for the project's alerts channel.
+    required: true
+  smoke-check-file:
+    description: Path to the smoke-check file, read at the release commit.
+    default: .github/smoke-check.json
+  main-branch:
+    description: Trunk branch.
+    default: main
+  develop-workflow:
+    description: Workflow file that deploys main to develop.
+    default: deploy-develop.yml
+  staging-workflow:
+    description: Workflow file that deploys the staging tag.
+    default: deploy-staging.yml
+  production-workflow:
+    description: Workflow file that deploys the prod tag.
+    default: deploy-prod.yml
+  dry-run:
+    description: Run every check and report what would ship, without moving tags.
+    default: 'false'
+runs:
+  using: node24
+  main: dist/action.js

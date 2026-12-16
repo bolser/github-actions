@@ -1,0 +1,9 @@
+{
+  "name": "dependency-release",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/dependency-release/src",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project dependency-release --web",
+  "targets": {}
+}
