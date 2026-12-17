@@ -1,0 +1,17 @@
+name: Write commit.json
+description: Writes commit.json, holding the built commit and the build time, into the build output.
+inputs:
+  path:
+    description: Directory to write commit.json into, created if absent. Usually the build output.
+    required: true
+  commit:
+    description: Commit to record. Defaults to the checked-out commit.
+    default: ''
+outputs:
+  commit:
+    description: The commit written.
+  built-at:
+    description: The builtAt written, as ISO-8601 UTC.
+runs:
+  using: node24
+  main: dist/action.js

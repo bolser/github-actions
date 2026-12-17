@@ -1,0 +1,26 @@
+name: Wait for deployed commit
+description: Polls an environment's commit.json until it serves the expected commit, so later steps test what was just deployed.
+inputs:
+  url:
+    description: Full URL of the environment's commit.json.
+    required: true
+  expected-commit:
+    description: Commit to wait for. Defaults to the commit the workflow is running on.
+    default: ''
+  previous-built-at:
+    description: For content rebuilds of the same commit. Waits until builtAt differs from this value.
+    default: ''
+  timeout-seconds:
+    description: How long to wait before failing.
+    default: '300'
+  interval-seconds:
+    description: How long to wait between polls.
+    default: '10'
+outputs:
+  commit:
+    description: The commit the environment is serving.
+  built-at:
+    description: Its builtAt, or empty if the file has none.
+runs:
+  using: node24
+  main: dist/action.js

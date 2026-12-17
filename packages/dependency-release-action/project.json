@@ -58,11 +58,54 @@
     },
     "publish": {
       "executor": "nx:run-commands",
-      "dependsOn": ["lint", "typecheck", "test", "build"],
+      "dependsOn": [
+        {
+          "projects": [
+            "commit-json",
+            "dependency-release",
+            "dependency-release-action",
+            "write-commit-json",
+            "deployed-commit",
+            "wait-for-deployed-commit"
+          ],
+          "target": "lint"
+        },
+        {
+          "projects": [
+            "commit-json",
+            "dependency-release",
+            "dependency-release-action",
+            "write-commit-json",
+            "deployed-commit",
+            "wait-for-deployed-commit"
+          ],
+          "target": "typecheck"
+        },
+        {
+          "projects": [
+            "commit-json",
+            "dependency-release",
+            "dependency-release-action",
+            "write-commit-json",
+            "deployed-commit",
+            "wait-for-deployed-commit"
+          ],
+          "target": "test"
+        },
+        {
+          "projects": [
+            "dependency-release-action",
+            "write-commit-json",
+            "deployed-commit",
+            "wait-for-deployed-commit"
+          ],
+          "target": "build"
+        }
+      ],
       "cache": false,
       "options": {
         "commands": [
-          "git add packages/dependency-release-action/dist",
+          "git add -f packages/dependency-release-action/dist packages/write-commit-json/dist packages/deployed-commit/dist packages/wait-for-deployed-commit/dist",
           "git diff --cached --quiet || git commit -m 'NOJIRA: Builds dist for release'",
           "git push origin HEAD:main",
           "git tag -f v1",

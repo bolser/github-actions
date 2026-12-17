@@ -6,6 +6,10 @@ Shared GitHub Actions for Bolser repos. Jira: BD. Node is pinned in `.nvmrc`.
 | ------------------------------------ | ------------------------------------------------ |
 | `packages/dependency-release`        | The release logic: gates, smoke check, messages. |
 | `packages/dependency-release-action` | The GitHub Action and CLI that wrap it.          |
+| `packages/commit-json`               | The commit.json format, reads and waiting.       |
+| `packages/write-commit-json`         | Action: writes commit.json into the build.       |
+| `packages/deployed-commit`           | Action: reads and checks out the live commit.    |
+| `packages/wait-for-deployed-commit`  | Action: waits until a deploy is being served.    |
 
 ## Dependency release
 
@@ -98,13 +102,84 @@ GITHUB_TOKEN=$(gh auth token) SLACK_WEBHOOK_URL=https://example.invalid \
   node packages/dependency-release-action/dist/cli.js --repo owner/name --dry-run
 ```
 
+## commit.json
+
+Every site serves `/commit.json` so CI can tell what each environment is running:
+
+```json
+{ "commit": "<40-character SHA>", "builtAt": "<ISO-8601 UTC>" }
+```
+
+It must be served publicly, without authentication, and not cached by the CDN. The actions send
+`Cache-Control: no-cache` and a unique `?t=` query on every read, and take no credentials.
+
+### Write it
+
+Run after the build, pointing at the build output:
+
+```yaml
+- uses: bolser/github-actions/packages/write-commit-json@v1
+  with:
+    path: dist
+```
+
+| Input    | Default                | Notes                                      |
+| -------- | ---------------------- | ------------------------------------------ |
+| `path`   | none (required)        | Directory to write into, created if absent |
+| `commit` | the checked-out commit | Must be a full 40-character SHA            |
+
+Outputs `commit` and `built-at`. Fails the step if the file can't be written.
+
+### Rebuild what is live
+
+For staging and production rebuilds, such as a CMS publish. Develop rebuilds use the head of `main`.
+
+```yaml
+- uses: actions/checkout@v7
+- uses: bolser/github-actions/packages/deployed-commit@v1
+  with:
+    url: https://staging.example.org/commit.json
+```
+
+| Input      | Default         | Notes                                     |
+| ---------- | --------------- | ----------------------------------------- |
+| `url`      | none (required) | Full URL of the environment's commit.json |
+| `checkout` | `'true'`        | `'false'` only reads the commit           |
+
+Fetches and checks out the commit the environment is serving, so it works after a shallow checkout. Outputs
+`commit` and `built-at`. Fails if the file is missing (a 404 means the environment has never been deployed), is
+not JSON, or has no valid commit. It never falls back to `main`.
+
+### Wait for a deploy
+
+Run after any CDN invalidation and before E2E tests:
+
+```yaml
+- uses: bolser/github-actions/packages/wait-for-deployed-commit@v1
+  with:
+    url: https://staging.example.org/commit.json
+```
+
+| Input               | Default               | Notes                                                         |
+| ------------------- | --------------------- | ------------------------------------------------------------- |
+| `url`               | none (required)       | Full URL of the environment's commit.json                     |
+| `expected-commit`   | the workflow's commit | Full 40-character SHA; a short SHA served by the site matches |
+| `previous-built-at` | none                  | For content rebuilds: waits until `builtAt` differs from it   |
+| `timeout-seconds`   | `'300'`               |                                                               |
+| `interval-seconds`  | `'10'`                |                                                               |
+
+Outputs `commit` and `built-at`. On timeout it fails with the last status, commit, `builtAt` and body it saw.
+
+A content rebuild serves the same commit, so pass the `built-at` from a `deployed-commit` step run before the
+rebuild as `previous-built-at`.
+
 ## Working in this repo
 
 ```sh
 npx nx run-many -t test lint typecheck build
 ```
 
-Coverage must stay at 80% or above in both packages. The entry points (`action.ts`, `cli.ts`, `run.ts`) and the
+Coverage must stay at 80% or above in every package. The entry points (`action.ts`, `cli.ts`, `run.ts`) and the
 test fake are excluded: they are wiring, proven by running the built bundle.
 
 ## Releasing
@@ -120,8 +195,8 @@ npm run release
 
 It first runs a dry run against TLG frontend with your `gh` login (`nx run dependency-release-action:dry-run`).
 The unit tests fake GitHub, so the dry run is what proves `@octokit/request` and `@actions/core` still work
-against the real API. If it passes, it starts the **Release** workflow, which runs every check, builds, commits
-`dist` if it changed and moves the `v1` tag to it (`nx run dependency-release-action:publish`). Consumers pick
+against the real API. If it passes, it starts the **Release** workflow, which runs every check, builds every action, commits
+any `dist` that changed and moves the `v1` tag to it (`nx run dependency-release-action:publish`). Consumers pick
 up the change on their next run.
 
 Starting the workflow from the Actions tab skips the dry run, so use `npm run release`.

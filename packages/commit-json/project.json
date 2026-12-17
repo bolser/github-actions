@@ -1,0 +1,9 @@
+{
+  "name": "commit-json",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/commit-json/src",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project commit-json --web",
+  "targets": {}
+}

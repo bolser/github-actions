@@ -1,0 +1,37 @@
+{
+  "name": "deployed-commit",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/deployed-commit/src",
+  "projectType": "application",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project deployed-commit --web",
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "main": "packages/deployed-commit/src/action.ts",
+        "outputPath": "packages/deployed-commit/dist",
+        "tsConfig": "packages/deployed-commit/tsconfig.lib.json",
+        "platform": "node",
+        "format": ["esm"],
+        "bundle": true,
+        "thirdParty": true,
+        "generatePackageJson": false,
+        "deleteOutputPath": true,
+        "declaration": false,
+        "skipTypeCheck": true,
+        "esbuildOptions": {
+          "outExtension": {
+            ".js": ".js"
+          },
+          "target": "node24",
+          "sourcemap": false,
+          "banner": {
+            "js": "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+          }
+        }
+      }
+    }
+  }
+}

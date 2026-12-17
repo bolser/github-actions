@@ -8,6 +8,18 @@
     },
     {
       "path": "./packages/dependency-release-action"
+    },
+    {
+      "path": "./packages/commit-json"
+    },
+    {
+      "path": "./packages/write-commit-json"
+    },
+    {
+      "path": "./packages/deployed-commit"
+    },
+    {
+      "path": "./packages/wait-for-deployed-commit"
     }
   ],
   "compilerOptions": {}

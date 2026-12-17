@@ -1,0 +1,17 @@
+name: Deployed commit
+description: Reads the commit an environment is serving from its commit.json and checks it out, so a rebuild builds what is live.
+inputs:
+  url:
+    description: Full URL of the environment's commit.json.
+    required: true
+  checkout:
+    description: Fetch and check out the deployed commit. Set to false to only read it.
+    default: 'true'
+outputs:
+  commit:
+    description: The commit the environment is serving.
+  built-at:
+    description: Its builtAt, or empty if the file has none.
+runs:
+  using: node24
+  main: dist/action.js
